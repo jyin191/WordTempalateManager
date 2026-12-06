@@ -6,7 +6,7 @@ namespace WordTemplateManager
 {
     [Export(typeof(IXrmToolBoxPlugin)),
      ExportMetadata("Name", "Word Template Manager"),
-     ExportMetadata("Description", "Manage Dynamics 365 / Dataverse Word templates: create from blank or .docx, refresh embedded fields and relationships, edit in Word, upload, copy, delete, back up and check deployments across environments"),
+     ExportMetadata("Description", "Stop hand-fixing Word templates in the Dynamics 365 / Dataverse UI. Create templates from blank (pick a table and related tables) or from a .docx, refresh a template's embedded fields and relationships after schema changes so merge fields never go stale, edit in Word with tracked local edits, then upload, download, copy or delete. Every overwrite or delete is backed up first, and Deploy check finds and repairs templates whose embedded table codes break after moving between environments. Search by name or table and see status, creator and modified date at a glance."),
      ExportMetadata("SmallImageBase64", WordTemplateManagerPlugin.SmallImage),
      ExportMetadata("BigImageBase64", WordTemplateManagerPlugin.BigImage),
      ExportMetadata("BackgroundColor", "Lavender"),
