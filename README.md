@@ -2,9 +2,9 @@
 
 ![icon](assets/icon80.png)
 
-Manage Dynamics 365 / Dataverse **Word templates** without hand-fixing them in the web UI. Create them, keep their
-embedded fields and relationships in sync with your schema, edit them in Word, and move them safely between
-environments - with a backup before anything is overwritten or deleted. Available as an
+Edit Dynamics 365 / Dataverse **Word templates** in Word and keep them in sync with your data model. Refresh a
+template's embedded fields and relationships after schema changes, create new ones from blank or a .docx, and
+upload, copy or delete with an automatic backup. Available as an
 [XrmToolBox](https://www.xrmtoolbox.com/) plugin (this repo), with a Power Platform Toolbox version planned in `/pptb`.
 
 ## Features
