@@ -5,7 +5,7 @@
     <LangVersion>latest</LangVersion>
     <RootNamespace>WordTemplateManager</RootNamespace>
     <AssemblyName>WordTemplateManager</AssemblyName>
-    <Version>1.0.24</Version>
+    <Version>1.0.25</Version>
     <Authors>Jack Y</Authors>
     <Product>Word Template Manager</Product>
     <Description>Edit Dynamics 365 / Dataverse Word templates in Word and keep them in sync with your data model. Refresh a template's embedded fields and relationships after schema changes, create new ones from blank or a .docx, and upload, copy or delete with an automatic backup.</Description>
@@ -17,7 +17,7 @@
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>icon80.png</PackageIcon>
-    <PackageReleaseNotes>Adds Created by column, delete, and create without loading templates first.</PackageReleaseNotes>
+    <PackageReleaseNotes>Adds Deploy to another environment, Created by column, delete, and create without loading templates first.</PackageReleaseNotes>
     <IncludeBuildOutput>false</IncludeBuildOutput>
     <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
     <NoWarn>$(NoWarn);NU5100;NU5128</NoWarn>

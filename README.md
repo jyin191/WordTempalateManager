@@ -13,6 +13,7 @@ upload, copy or delete with an automatic backup. Available as an
 - **Create** a template from blank (pick a table and related tables) or from an uploaded `.docx`. No need to click Load first.
 - **Refresh metadata** - compare a template with current Dataverse metadata and regenerate its embedded fields and relationships.
 - **Edit locally** in Word, then upload the changes (a banner tracks unsent edits).
+- **Deploy** a template to another environment keeping the same ID, with the embedded entity type code set for the target.
 - **Download / Upload / Copy / Delete** templates. Backups are saved before overwrite or delete.
 - **Deploy check** - verify templates embedded type codes against another environment and repair mismatches.
 

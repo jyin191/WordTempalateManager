@@ -12,7 +12,7 @@ using Label = System.Windows.Forms.Label;
 
 namespace WordTemplateManager
 {
-    public class WordTemplateManagerControl : PluginControlBase
+    public class WordTemplateManagerControl : MultipleConnectionsPluginControlBase
     {
         static readonly Color Blue = Color.FromArgb(0, 95, 184);
         static readonly Color Green = Color.FromArgb(16, 124, 16);
@@ -37,6 +37,7 @@ namespace WordTemplateManager
         readonly ContextMenuStrip createMenu = new ContextMenuStrip();
         readonly Button btnCopy = new Button { Text = "Copy" };
         readonly Button btnDelete = new Button { Text = "Delete" };
+        readonly Button btnDeploy = new Button { Text = "Deploy \u25BE" };
         readonly ToolTip tips = new ToolTip { InitialDelay = 400 };
         readonly Dictionary<Button, Image[]> buttonImages = new Dictionary<Button, Image[]>();
         readonly Dictionary<FontStyle, Font> fonts = new Dictionary<FontStyle, Font>();
@@ -61,11 +62,12 @@ namespace WordTemplateManager
             MakeButton(btnUpload, "\u2191", Gray, false, "Replace the selected template with a .docx file from disk");
             MakeButton(btnCreate, "+", Gray, false, "Create a new template: from blank (choose a table and relationships) or from a .docx file");
             MakeButton(btnCopy, "\u29C9", Gray, false, "Duplicate the selected template under a new name");
+            MakeButton(btnDeploy, "\u21E8", Gray, false, "Copy the selected template to another environment, keeping its ID and fixing the embedded entity type code for that environment");
             MakeButton(btnDelete, "\u2715", Color.FromArgb(196, 43, 28), false, "Delete the selected template from the organization (a backup is saved first if backup is on)");
 
             Control Divider() => new Label { Width = 1, Height = 26, BackColor = Color.FromArgb(215, 215, 215), Margin = new Padding(4, 5, 8, 0) };
             var actions = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, WrapContents = false, Padding = new Padding(6, 4, 6, 4), BackColor = Color.White };
-            actions.Controls.AddRange(new Control[] { btnLoad, Divider(), btnRefresh, btnEdit, Divider(), btnDownload, btnUpload, btnCreate, btnCopy, btnDelete });
+            actions.Controls.AddRange(new Control[] { btnLoad, Divider(), btnRefresh, btnEdit, Divider(), btnDownload, btnUpload, btnCreate, btnCopy, btnDeploy, btnDelete });
             var settingsBar = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 32, WrapContents = false, Padding = new Padding(8, 0, 0, 0), BackColor = Soft };
             backup.Margin = new Padding(3, 6, 3, 0);
             settingsBar.Controls.AddRange(new Control[] { backup, new Label { Text = "Backup folder", AutoSize = true, ForeColor = Gray, Margin = new Padding(14, 8, 0, 0) }, backupFolder, btnBrowse });
@@ -119,10 +121,11 @@ namespace WordTemplateManager
             btnRefresh.Click += (s, e) => DoRefreshMetadata();
             btnEdit.Click += (s, e) => DoEditLocally();
             createMenu.Items.Add("From blank - pick a table and related tables...", null, (s, e) => EnsureTables(DoCreateBlank));
-                        createMenu.Items.Add("From a .docx file you upload...", null, (s, e) => EnsureTables(DoCreate));
+            createMenu.Items.Add("From a .docx file you upload...", null, (s, e) => EnsureTables(DoCreate));
             btnCreate.Click += (s, e) => createMenu.Show(btnCreate, new Point(0, btnCreate.Height));
             btnCopy.Click += (s, e) => DoCopy();
             btnDelete.Click += (s, e) => DoDelete();
+            btnDeploy.Click += (s, e) => ShowDeployMenu();
             LoadPending();
             UpdateButtons();
             var poll = new Timer { Interval = 2000 };
@@ -136,7 +139,7 @@ namespace WordTemplateManager
         {
             var has = Selected != null && Service != null;
             btnRefresh.Enabled = btnUpload.Enabled = btnDownload.Enabled = btnEdit.Enabled = has;
-            btnCopy.Enabled = btnDelete.Enabled = has;
+            btnCopy.Enabled = btnDelete.Enabled = btnDeploy.Enabled = has;
             btnCreate.Enabled = Service != null;
             // Repaint only when a local-edit marker changed, so the timer doesn't make the list flicker.
             SweepLocalEdits();
@@ -486,9 +489,62 @@ namespace WordTemplateManager
         public override void UpdateConnection(IOrganizationService newService, ConnectionDetail detail, string actionName, object parameter)
         {
             base.UpdateConnection(newService, detail, actionName, parameter);
+            if (actionName == "AdditionalOrganization")
+            {
+                // Connecting a deploy target must not disturb the loaded list.
+                if (pendingDeploy && detail != null) { pendingDeploy = false; DoDeploy(detail); }
+                return;
+            }
             all.Clear();
             ApplyFilter();
             UpdateButtons();
+        }
+
+        bool pendingDeploy;
+        readonly ContextMenuStrip deployMenu = new ContextMenuStrip();
+
+        protected override void ConnectionDetailsUpdated(System.Collections.Specialized.NotifyCollectionChangedEventArgs e) { }
+
+        void ShowDeployMenu()
+        {
+            if (Selected == null) return;
+            deployMenu.Items.Clear();
+            foreach (var d in AdditionalConnectionDetails)
+            {
+                var target = d;
+                deployMenu.Items.Add("To " + (target.ConnectionName ?? target.OrganizationFriendlyName), null, (s, e) => DoDeploy(target));
+            }
+            if (deployMenu.Items.Count > 0) deployMenu.Items.Add(new ToolStripSeparator());
+            deployMenu.Items.Add("Connect to another environment...", null, (s, e) =>
+            {
+                pendingDeploy = true;
+                RaiseRequestConnectionEvent(new RequestConnectionEventArgs { ActionName = "AdditionalOrganization", Control = this });
+            });
+            deployMenu.Show(btnDeploy, new Point(0, btnDeploy.Height));
+        }
+
+        void DoDeploy(ConnectionDetail target)
+        {
+            var t = Selected; if (t == null) return;
+            var name = t.GetAttributeValue<string>("name");
+            var targetName = target.ConnectionName ?? target.OrganizationFriendlyName;
+            if (MessageBox.Show($"Deploy '{name}' to '{targetName}'?\r\n\r\nIt keeps the same ID. If the template already exists there it is overwritten (a backup is saved first if backup is on); otherwise it is created. The embedded entity type code is set to that environment's value.",
+                "Deploy template", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            TemplateService.DeployResult result = null;
+            WorkAsync(new WorkAsyncInfo
+            {
+                Message = $"Deploying to {targetName}...",
+                Work = (w, a) =>
+                {
+                    var svc = target.ServiceClient ?? target.GetCrmServiceClient();
+                    result = TemplateService.DeployTo(svc, t, TemplateService.DownloadContent(Service, t.Id), (n, b) => BackupFile(n + "_" + targetName, b));
+                },
+                PostWorkCallBack = a =>
+                {
+                    if (a.Error != null) { MessageBox.Show(a.Error.Message, "Deploy failed", MessageBoxButtons.OK, MessageBoxIcon.Error); return; }
+                    SetStatus($"{(result.Created ? "Created" : "Updated")} '{name}' in {targetName} with the same ID (entity type code {result.EmbeddedBefore ?? "?"} -> {result.TargetCode}).");
+                }
+            });
         }
 
         ISet<string> templateTables;

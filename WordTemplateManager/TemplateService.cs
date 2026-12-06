@@ -126,6 +126,48 @@ namespace WordTemplateManager
             return Convert.FromBase64String(b64);
         }
 
+        public class DeployResult { public bool Created; public string EmbeddedBefore; public int TargetCode; }
+
+        /// <summary>Publishes a template to another environment under the same ID, with the entity type code set to that environment's value.</summary>
+        public static DeployResult DeployTo(IOrganizationService target, Entity source, byte[] docx, Action<string, byte[]> backup)
+        {
+            var entity = source.GetAttributeValue<string>("associatedentitytypecode");
+            var name = source.GetAttributeValue<string>("name");
+            int code;
+            try { code = GetEntityMetadata(target, entity, EntityFilters.Entity).ObjectTypeCode ?? throw new InvalidOperationException(); }
+            catch (Exception) { throw new InvalidOperationException($"Table '{entity}' does not exist in the target environment. Deploy its solution there first."); }
+
+            var result = new DeployResult { TargetCode = code };
+            var m = NsRx.Matches(LoadDataRootText(docx) ?? "").Cast<Match>().FirstOrDefault(x => string.Equals(x.Groups[1].Value, entity, StringComparison.OrdinalIgnoreCase));
+            result.EmbeddedBefore = m?.Groups[2].Value;
+            var fixedDoc = RetargetTypeCode(docx, entity, code);
+            ValidateDocx(fixedDoc);
+
+            var existing = target.RetrieveMultiple(new QueryExpression("documenttemplate") { ColumnSet = new ColumnSet("content"), TopCount = 1, Criteria = { Conditions = { new ConditionExpression("documenttemplateid", ConditionOperator.Equal, source.Id) } } }).Entities.FirstOrDefault();
+            if (existing != null)
+            {
+                var old = existing.GetAttributeValue<string>("content");
+                if (!string.IsNullOrEmpty(old)) backup(name + "_before-deploy", Convert.FromBase64String(old));
+                var upd = new Entity("documenttemplate", source.Id);
+                upd["name"] = name;
+                upd["content"] = Convert.ToBase64String(fixedDoc);
+                target.Update(upd);
+            }
+            else
+            {
+                var e = new Entity("documenttemplate", source.Id);
+                e["name"] = name;
+                e["associatedentitytypecode"] = entity;
+                e["documenttype"] = new OptionSetValue(WordType);
+                e["content"] = Convert.ToBase64String(fixedDoc);
+                target.Create(e);
+                result.Created = true;
+            }
+            return result;
+        }
+
+        static string LoadDataRootText(byte[] docx) => LoadDataRoot(docx)?.Name.NamespaceName;
+
         public static void DeleteTemplate(IOrganizationService svc, Guid id) => svc.Delete("documenttemplate", id);
 
         public static Guid CreateTemplate(IOrganizationService svc, string name, string entity, byte[] docx)
