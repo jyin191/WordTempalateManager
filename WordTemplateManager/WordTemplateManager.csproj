@@ -25,7 +25,7 @@
   <ItemGroup>
     <None Include="..\README.md" Pack="true" PackagePath="\" />
     <None Include="..\assets\icon80.png" Pack="true" PackagePath="\" />
-    <None Include="$(OutputPath)WordTemplateManager.dll" Pack="true" PackagePath="lib\net48\Plugins\" Visible="false" />
+    <None Include="$(MSBuildProjectDirectory)\bin\$(Configuration)\$(TargetFramework)\WordTemplateManager.dll" Pack="true" PackagePath="lib\net48\Plugins\" Visible="false" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="XrmToolBoxPackage" Version="1.2025.10.74" />
