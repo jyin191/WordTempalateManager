@@ -28,6 +28,8 @@ namespace WordTemplateManager
         readonly ComboBox entityFilter = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat, BackColor = Color.White };
         readonly CheckBox backup = new CheckBox { Text = "Backup before overwrite", Checked = true, AutoSize = true, Margin = new Padding(3, 6, 3, 0) };
         readonly TextBox backupFolder = new TextBox { Width = 320, Margin = new Padding(3, 4, 3, 0) };
+        const string RepoUrl = "https://github.com/jyin191/WordTempalateManager";
+        readonly LinkLabel repoLink = new LinkLabel { Text = "GitHub: docs, issues && updates", AutoSize = true, Margin = new Padding(24, 8, 0, 0), LinkColor = Color.FromArgb(0, 95, 184) };
         readonly Label status = new Label { Dock = DockStyle.Bottom, Height = 26, TextAlign = ContentAlignment.MiddleLeft, BackColor = Soft, ForeColor = Gray, Padding = new Padding(10, 0, 0, 0) };
         readonly Button btnRefresh = new Button { Text = "Refresh metadata" };
         readonly Button btnUpload = new Button { Text = "Upload" };
@@ -70,7 +72,7 @@ namespace WordTemplateManager
             actions.Controls.AddRange(new Control[] { btnLoad, Divider(), btnRefresh, btnEdit, Divider(), btnDownload, btnUpload, btnCreate, btnCopy, btnDeploy, btnDelete });
             var settingsBar = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 32, WrapContents = false, Padding = new Padding(8, 0, 0, 0), BackColor = Soft };
             backup.Margin = new Padding(3, 6, 3, 0);
-            settingsBar.Controls.AddRange(new Control[] { backup, new Label { Text = "Backup folder", AutoSize = true, ForeColor = Gray, Margin = new Padding(14, 8, 0, 0) }, backupFolder, btnBrowse });
+            settingsBar.Controls.AddRange(new Control[] { backup, new Label { Text = "Backup folder", AutoSize = true, ForeColor = Gray, Margin = new Padding(14, 8, 0, 0) }, backupFolder, btnBrowse, repoLink });
             var settings = new Panel { Dock = DockStyle.Top, Height = 0 };            var rule = new Panel { Dock = DockStyle.Top, Height = 1, BackColor = Color.FromArgb(225, 225, 225) };
 
             list.Columns.Add("Template", 300);
@@ -126,6 +128,7 @@ namespace WordTemplateManager
             btnCopy.Click += (s, e) => DoCopy();
             btnDelete.Click += (s, e) => DoDelete();
             btnDeploy.Click += (s, e) => ShowDeployMenu();
+            repoLink.LinkClicked += (s, e) => Process.Start(new ProcessStartInfo(RepoUrl) { UseShellExecute = true });
             LoadPending();
             UpdateButtons();
             var poll = new Timer { Interval = 2000 };

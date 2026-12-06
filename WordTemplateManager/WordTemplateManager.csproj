@@ -11,8 +11,8 @@
     <Description>Edit Dynamics 365 / Dataverse Word templates in Word and keep them in sync with your data model. Refresh a template's embedded fields and relationships after schema changes, create new ones from blank or a .docx, and upload, copy or delete with an automatic backup.</Description>
     <PackageId>WordTemplateManager.XrmToolBox</PackageId>
     <PackageTags>XrmToolBox;Dynamics365;Dataverse;WordTemplates;PowerPlatform</PackageTags>
-    <PackageProjectUrl>https://github.com/jyin191/WordTemplateManager</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/jyin191/WordTemplateManager</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/jyin191/WordTempalateManager</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/jyin191/WordTempalateManager</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
