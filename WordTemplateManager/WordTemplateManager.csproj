@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>WordTemplateManager</RootNamespace>
+    <AssemblyName>WordTemplateManager</AssemblyName>
+    <Version>1.0.24</Version>
+    <Authors>Jack Y</Authors>
+    <Product>Word Template Manager</Product>
+    <Description>Manage Dynamics 365 / Dataverse Word templates from XrmToolBox: create from blank or .docx, refresh embedded fields and relationships, edit in Word, upload, copy, delete, back up and check deployments across environments.</Description>
+    <PackageId>WordTemplateManager.XrmToolBox</PackageId>
+    <PackageTags>XrmToolBox;Dynamics365;Dataverse;WordTemplates;PowerPlatform</PackageTags>
+    <PackageProjectUrl>https://github.com/jyin191/WordTemplateManager</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/jyin191/WordTemplateManager</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>icon80.png</PackageIcon>
+    <PackageReleaseNotes>Adds Created by column, delete, and create without loading templates first.</PackageReleaseNotes>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <NoWarn>$(NoWarn);NU5100;NU5128</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="..\README.md" Pack="true" PackagePath="\" />
+    <None Include="..\assets\icon80.png" Pack="true" PackagePath="\" />
+    <None Include="$(OutputPath)WordTemplateManager.dll" Pack="true" PackagePath="lib\net48\Plugins\" Visible="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="XrmToolBoxPackage" Version="1.2025.10.74" />
+    <PackageReference Include="MSCRMTools.Xrm.Connection" Version="1.2025.9.64" />
+    <Reference Include="System.IO.Compression" />
+  </ItemGroup>
+</Project>
+
+
+
+
+
+
+
+
