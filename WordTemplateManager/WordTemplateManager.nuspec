@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2012/06/nuspec.xsd">
+  <metadata>
+    <id>WordTemplateManager.XrmToolBox</id>
+    <version>$version$</version>
+    <title>Word Template Manager</title>
+    <authors>Jack Y</authors>
+    <license type="expression">MIT</license>
+    <projectUrl>https://github.com/jyin191/WordTempalateManager</projectUrl>
+    <repository type="git" url="https://github.com/jyin191/WordTempalateManager" />
+    <readme>README.md</readme>
+    <icon>icon80.png</icon>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <description>Edit Dynamics 365 / Dataverse Word templates in Word and keep them in sync with your data model. Refresh a template's embedded fields and relationships after schema changes, create new ones from blank or a .docx, and upload, copy or delete with an automatic backup.</description>
+    <releaseNotes>$releaseNotes$</releaseNotes>
+    <tags>XrmToolBox Dynamics365 Dataverse WordTemplates PowerPlatform</tags>
+    <dependencies>
+      <dependency id="XrmToolBox" version="1.2025.10.74" />
+    </dependencies>
+  </metadata>
+  <files>
+    <file src="bin\$configuration$\net48\WordTemplateManager.dll" target="lib\net48\Plugins\" />
+    <file src="..\README.md" target="" />
+    <file src="..\assets\icon80.png" target="" />
+  </files>
+</package>

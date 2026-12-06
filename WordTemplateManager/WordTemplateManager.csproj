@@ -5,28 +5,18 @@
     <LangVersion>latest</LangVersion>
     <RootNamespace>WordTemplateManager</RootNamespace>
     <AssemblyName>WordTemplateManager</AssemblyName>
-    <Version>1.0.25</Version>
+    <Version>1.0.26</Version>
     <Authors>Jack Y</Authors>
     <Product>Word Template Manager</Product>
-    <Description>Edit Dynamics 365 / Dataverse Word templates in Word and keep them in sync with your data model. Refresh a template's embedded fields and relationships after schema changes, create new ones from blank or a .docx, and upload, copy or delete with an automatic backup.</Description>
     <PackageId>WordTemplateManager.XrmToolBox</PackageId>
-    <PackageTags>XrmToolBox;Dynamics365;Dataverse;WordTemplates;PowerPlatform</PackageTags>
-    <PackageProjectUrl>https://github.com/jyin191/WordTempalateManager</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/jyin191/WordTempalateManager</RepositoryUrl>
-    <RepositoryType>git</RepositoryType>
-    <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageIcon>icon80.png</PackageIcon>
     <PackageReleaseNotes>Adds Deploy to another environment, Created by column, delete, and create without loading templates first.</PackageReleaseNotes>
     <IncludeBuildOutput>false</IncludeBuildOutput>
-    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <!-- The XrmToolBox Tool Library requires a hand-written nuspec with an XrmToolBox dependency. -->
+    <NuspecFile>WordTemplateManager.nuspec</NuspecFile>
+    <NuspecBasePath>$(MSBuildProjectDirectory)</NuspecBasePath>
+    <NuspecProperties>version=$(Version);releaseNotes=$(PackageReleaseNotes);configuration=$(Configuration)</NuspecProperties>
     <NoWarn>$(NoWarn);NU5100;NU5128</NoWarn>
   </PropertyGroup>
-  <ItemGroup>
-    <None Include="..\README.md" Pack="true" PackagePath="\" />
-    <None Include="..\assets\icon80.png" Pack="true" PackagePath="\" />
-    <None Include="$(MSBuildProjectDirectory)\bin\$(Configuration)\$(TargetFramework)\WordTemplateManager.dll" Pack="true" PackagePath="lib\net48\Plugins\" Visible="false" />
-  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="XrmToolBoxPackage" Version="1.2025.10.74" />
     <PackageReference Include="MSCRMTools.Xrm.Connection" Version="1.2025.9.64" />
